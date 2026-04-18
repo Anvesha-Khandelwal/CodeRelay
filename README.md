@@ -2,23 +2,33 @@
 
 ## Run
 
-1. Create PostgreSQL database: `emergency_mvp`
-2. Copy `.env.example` to `.env`
-3. Install deps:
+1. Install dependencies:
    ```bash
    pip install -r requirements.txt
    ```
-4. Start:
-   ```bash
-   uvicorn app.main:app --reload
+
+2. In `app/main.py`, replace:
+   ```python
+   MAPBOX_ACCESS_TOKEN = "YOUR_MAPBOX_ACCESS_TOKEN"
    ```
-5. Open:
-   `http://127.0.0.1:8000`
+   with your real Mapbox token.
+
+3. Start the app:
+   ```bash
+   python -m uvicorn app.main:app --reload
+   ```
+
+4. Open:
+   ```text
+   http://127.0.0.1:8000
+   ```
 
 ## Notes
 
+- No `.env` file is needed.
+- No PostgreSQL is needed.
+- SQLite will create a local `emergency.db` file automatically.
 - Login is intentionally simple: name + role only.
-- WebSocket path:
+- WebSocket endpoint:
   `/ws/{role}/{user_id}`
-- Mapbox token is required for maps.
-- Overdue alerts are checked every 30 seconds.
+- Maps need a valid Mapbox token.

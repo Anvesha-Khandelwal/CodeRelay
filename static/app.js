@@ -41,7 +41,6 @@ async function login() {
   });
 
   loginView.classList.add("hidden");
-
   connectWebSocket();
 
   if (role === "victim") {
@@ -71,10 +70,8 @@ function connectWebSocket() {
       if (["new_emergency", "alert", "low_units", "queue_update", "location_update"].includes(msg.event)) {
         prependAlert(JSON.stringify(msg.data));
         loadResponderData();
-        if (msg.event === "new_emergency" && msg.data.latitude && msg.data.longitude) {
-          setResponderMarker(msg.data.longitude, msg.data.latitude);
-        }
-        if (msg.event === "location_update" && msg.data.longitude && msg.data.latitude) {
+
+        if (msg.data.latitude && msg.data.longitude) {
           setResponderMarker(msg.data.longitude, msg.data.latitude);
         }
       }
@@ -137,8 +134,10 @@ document.getElementById("getLocationBtn").onclick = () => {
       latitude: pos.coords.latitude,
       longitude: pos.coords.longitude
     };
+
     document.getElementById("locationText").textContent =
       `${currentCoords.latitude.toFixed(5)}, ${currentCoords.longitude.toFixed(5)}`;
+
     setVictimMarker(currentCoords.longitude, currentCoords.latitude);
 
     if (document.getElementById("shareLiveLocation").checked && ws) {
@@ -146,7 +145,8 @@ document.getElementById("getLocationBtn").onclick = () => {
         event: "location_update",
         data: {
           user_id: currentUser.id,
-          ...currentCoords
+          latitude: currentCoords.latitude,
+          longitude: currentCoords.longitude
         }
       }));
     }
@@ -182,12 +182,14 @@ async function loadVictimData() {
   const rows = await api(`/api/emergencies?role=victim&user_id=${currentUser.id}`);
   const history = document.getElementById("victimHistory");
   history.innerHTML = "";
+
   rows.forEach(row => {
     const div = document.createElement("div");
     div.className = "item";
     div.innerHTML = `<strong>#${row.id}</strong> ${row.type} <span class="badge">${row.status}</span><br>${row.note || ""}`;
     history.appendChild(div);
   });
+
   if (rows[0]) {
     document.getElementById("victimStatus").innerHTML =
       `Emergency #${rows[0].id} <span class="badge">${rows[0].status}</span>`;
@@ -201,6 +203,7 @@ async function loadResponderData() {
 
   const queue = document.getElementById("emergencyQueue");
   queue.innerHTML = "";
+
   emergencies.forEach(e => {
     const div = document.createElement("div");
     div.className = "item";
@@ -210,6 +213,7 @@ async function loadResponderData() {
       <div class="row-actions">
         <button onclick="updateStatus(${e.id}, 'accepted')">Accept</button>
         <button onclick="updateStatus(${e.id}, 'assigned')">Assign</button>
+        <button onclick="updateStatus(${e.id}, 'on_the_way')">On the way</button>
         <button onclick="updateStatus(${e.id}, 'resolved')">Resolve</button>
       </div>
     `;
@@ -257,10 +261,12 @@ document.getElementById("addUnitBtn").onclick = async () => {
   const name = document.getElementById("unitName").value.trim();
   const unit_type = document.getElementById("unitType").value.trim();
   if (!name || !unit_type) return;
+
   await api("/api/support-units", {
     method: "POST",
     body: JSON.stringify({ name, unit_type })
   });
+
   document.getElementById("unitName").value = "";
   document.getElementById("unitType").value = "";
   loadResponderData();

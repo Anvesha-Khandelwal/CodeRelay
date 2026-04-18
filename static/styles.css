@@ -24,13 +24,17 @@ html[data-theme="light"] {
   --border: #cbd5e1;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
 }
+
 .topbar {
   display: flex;
   justify-content: space-between;
@@ -39,27 +43,35 @@ body {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
+
 .container {
   max-width: 1100px;
   margin: 0 auto;
   padding: 16px;
 }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 16px;
 }
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 16px;
 }
+
 .strong {
   border: 2px solid var(--danger);
-  box-shadow: 0 0 0 1px rgba(239,68,68,.2);
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.2);
 }
-.hidden { display: none; }
+
+.hidden {
+  display: none;
+}
+
 input, select, button {
   width: 100%;
   margin-top: 10px;
@@ -69,19 +81,23 @@ input, select, button {
   background: var(--surface-2);
   color: var(--text);
 }
+
 button {
   cursor: pointer;
 }
+
 button.primary {
   background: var(--primary);
   color: white;
   border: none;
 }
+
 button.danger {
   background: var(--danger);
   color: white;
   border: none;
 }
+
 .warning {
   background: rgba(245, 158, 11, 0.15);
   border: 1px solid var(--warning);
@@ -90,6 +106,7 @@ button.danger {
   border-radius: 10px;
   margin-bottom: 12px;
 }
+
 .map {
   width: 100%;
   height: 260px;
@@ -97,19 +114,29 @@ button.danger {
   overflow: hidden;
   margin-top: 10px;
 }
+
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+
 .checkbox {
   display: flex;
   gap: 8px;
   align-items: center;
   margin-top: 10px;
 }
+
 .checkbox input {
   width: auto;
 }
+
 .item {
   padding: 10px;
   border-bottom: 1px solid var(--border);
 }
+
 .badge {
   display: inline-block;
   padding: 4px 8px;
@@ -118,15 +145,20 @@ button.danger {
   margin-left: 8px;
   font-size: 12px;
 }
+
 .row-actions {
   display: flex;
   gap: 8px;
   margin-top: 10px;
 }
+
 .row-actions button {
   width: auto;
   flex: 1;
 }
+
 @media (max-width: 640px) {
-  .topbar h1 { font-size: 20px; }
+  .topbar h1 {
+    font-size: 20px;
+  }
 }

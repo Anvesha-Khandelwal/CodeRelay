@@ -1,5 +1,4 @@
 import asyncio
-import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,7 +13,7 @@ from .seed import seed_support_units
 from .services import create_alert, log_status, check_low_units, overdue_emergencies
 from .websocket_manager import manager
 
-MAPBOX_ACCESS_TOKEN = os.getenv("MAPBOX_ACCESS_TOKEN", "")
+MAPBOX_ACCESS_TOKEN = "YOUR_MAPBOX_ACCESS_TOKEN"
 
 async def overdue_loop():
     while True:
@@ -105,7 +104,16 @@ async def create_emergency(payload: EmergencyCreate, db: Session = Depends(get_d
         }
     })
 
-    return emergency.__dict__
+    return {
+        "id": emergency.id,
+        "victim_id": emergency.victim_id,
+        "type": emergency.type,
+        "note": emergency.note,
+        "status": emergency.status,
+        "latitude": emergency.latitude,
+        "longitude": emergency.longitude,
+        "share_live_location": emergency.share_live_location,
+    }
 
 @app.get("/api/emergencies")
 def list_emergencies(role: str, user_id: int, db: Session = Depends(get_db)):
@@ -113,7 +121,21 @@ def list_emergencies(role: str, user_id: int, db: Session = Depends(get_db)):
         rows = db.query(Emergency).filter(Emergency.victim_id == user_id).order_by(Emergency.id.desc()).all()
     else:
         rows = db.query(Emergency).order_by(Emergency.id.desc()).all()
-    return rows
+
+    return [
+        {
+            "id": e.id,
+            "victim_id": e.victim_id,
+            "assigned_responder_id": e.assigned_responder_id,
+            "type": e.type,
+            "note": e.note,
+            "status": e.status,
+            "latitude": e.latitude,
+            "longitude": e.longitude,
+            "share_live_location": e.share_live_location,
+        }
+        for e in rows
+    ]
 
 @app.patch("/api/emergencies/{emergency_id}/status")
 async def update_status(emergency_id: int, payload: EmergencyStatusUpdate, db: Session = Depends(get_db)):
@@ -124,6 +146,7 @@ async def update_status(emergency_id: int, payload: EmergencyStatusUpdate, db: S
     emergency.status = payload.status
     if payload.status in ["accepted", "assigned", "on_the_way", "resolved"]:
         emergency.assigned_responder_id = payload.responder_id
+
     db.commit()
     db.refresh(emergency)
 
@@ -140,16 +163,30 @@ async def update_status(emergency_id: int, payload: EmergencyStatusUpdate, db: S
         "event": "status_update",
         "data": {"emergency_id": emergency.id, "status": emergency.status}
     })
+
     await manager.send_to_role("responder", {
         "event": "queue_update",
         "data": {"emergency_id": emergency.id, "status": emergency.status}
     })
 
-    return emergency.__dict__
+    return {
+        "id": emergency.id,
+        "status": emergency.status,
+        "assigned_responder_id": emergency.assigned_responder_id
+    }
 
 @app.get("/api/support-units")
 def list_support_units(db: Session = Depends(get_db)):
-    return db.query(SupportUnit).order_by(SupportUnit.id.desc()).all()
+    rows = db.query(SupportUnit).order_by(SupportUnit.id.desc()).all()
+    return [
+        {
+            "id": u.id,
+            "name": u.name,
+            "unit_type": u.unit_type,
+            "is_available": u.is_available
+        }
+        for u in rows
+    ]
 
 @app.post("/api/support-units")
 async def add_support_unit(payload: SupportUnitCreate, db: Session = Depends(get_db)):
@@ -165,11 +202,26 @@ async def add_support_unit(payload: SupportUnitCreate, db: Session = Depends(get
             "data": {"message": low_alert.message}
         })
 
-    return unit.__dict__
+    return {
+        "id": unit.id,
+        "name": unit.name,
+        "unit_type": unit.unit_type,
+        "is_available": unit.is_available
+    }
 
 @app.get("/api/alerts")
 def list_alerts(role: str, db: Session = Depends(get_db)):
-    return db.query(Alert).filter((Alert.target_role == role) | (Alert.target_role == "all")).order_by(Alert.id.desc()).all()
+    rows = db.query(Alert).filter((Alert.target_role == role) | (Alert.target_role == "all")).order_by(Alert.id.desc()).all()
+    return [
+        {
+            "id": a.id,
+            "emergency_id": a.emergency_id,
+            "alert_type": a.alert_type,
+            "message": a.message,
+            "target_role": a.target_role
+        }
+        for a in rows
+    ]
 
 @app.websocket("/ws/{role}/{user_id}")
 async def websocket_endpoint(websocket: WebSocket, role: str, user_id: int):
