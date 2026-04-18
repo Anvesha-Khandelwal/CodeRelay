@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency Response MVP</title>
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.20.0/mapbox-gl.css" rel="stylesheet">
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.20.0/mapbox-gl.js"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Emergency Response</h1>
+    <button id="themeToggle">Toggle Theme</button>
+  </header>
+
+  <main class="container">
+    <section id="loginView" class="card">
+      <h2>Login</h2>
+      <input id="nameInput" placeholder="Your name" />
+      <select id="roleSelect">
+        <option value="victim">Victim</option>
+        <option value="responder">Responder</option>
+      </select>
+      <button id="loginBtn" class="primary">Enter</button>
+    </section>
+
+    <section id="victimView" class="hidden">
+      <div class="grid">
+        <div class="card strong">
+          <h2>Current Alert Status</h2>
+          <div id="victimStatus">No active emergency</div>
+        </div>
+
+        <div class="card">
+          <h2>Report Emergency</h2>
+          <select id="emergencyType">
+            <option value="medical">Medical</option>
+            <option value="fire">Fire</option>
+            <option value="water">Water</option>
+            <option value="other">Other</option>
+          </select>
+          <input id="emergencyNote" placeholder="Short note" />
+          <label class="checkbox">
+            <input type="checkbox" id="shareLiveLocation" />
+            Share live location
+          </label>
+          <button id="getLocationBtn">Use Current Location</button>
+          <div id="locationText">Location not set</div>
+          <button id="reportBtn" class="danger">Report Emergency</button>
+        </div>
+
+        <div class="card">
+          <h2>Your Map</h2>
+          <div id="victimMap" class="map"></div>
+        </div>
+
+        <div class="card">
+          <h2>History</h2>
+          <div id="victimHistory"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="responderView" class="hidden">
+      <div class="grid">
+        <div class="card strong">
+          <h2>Live Alerts</h2>
+          <div id="liveAlerts"></div>
+        </div>
+
+        <div class="card">
+          <h2>Emergency Queue</h2>
+          <div id="emergencyQueue"></div>
+        </div>
+
+        <div class="card">
+          <h2>Support Units</h2>
+          <div id="unitWarning" class="warning hidden">Warning: available support units are less than 3</div>
+          <div id="unitList"></div>
+          <input id="unitName" placeholder="Unit name" />
+          <input id="unitType" placeholder="Unit type" />
+          <button id="addUnitBtn">Add Support Unit</button>
+        </div>
+
+        <div class="card">
+          <h2>Incident Map</h2>
+          <div id="responderMap" class="map"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
