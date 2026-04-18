@@ -20,15 +20,6 @@
 
 4. Open:
    ```text
-   http://127.0.0.1:8000
+https://coderelay-yax6.onrender.com/
    ```
 
-## Notes
-
-- No `.env` file is needed.
-- No PostgreSQL is needed.
-- SQLite will create a local `emergency.db` file automatically.
-- Login is intentionally simple: name + role only.
-- WebSocket endpoint:
-  `/ws/{role}/{user_id}`
-- Maps need a valid Mapbox token.
